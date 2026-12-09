@@ -1,0 +1,79 @@
+"codigo_ibge","nome","situacao","janelas_7d_com_registro","janelas_7d_indice_positivo","janelas_todas_larguras","primeira_janela","ultima_janela","dias_gold","dias_gold_positivos","gold_primeira","gold_ultima"
+3204054,"Pedro Canário","aparece_no_google_sem_serie_na_gold",0,0,17,NA,NA,0,0,NA,NA
+3204104,"Pinheiros","aparece_no_google_sem_serie_na_gold",14,0,43,2024-04-24,2024-05-14,0,0,NA,NA
+3200102,"Afonso Cláudio","com_serie_na_gold",542,202,579,2024-01-01,2026-11-14,940,324,2024-01-07,2026-11-14
+3200201,"Alegre","com_serie_na_gold",579,212,613,2024-01-01,2026-11-14,940,325,2024-01-07,2026-11-14
+3200300,"Alfredo Chaves","com_serie_na_gold",391,102,426,2024-01-22,2026-11-14,940,212,2024-01-07,2026-11-14
+3200409,"Anchieta","com_serie_na_gold",596,216,630,2024-01-01,2026-11-14,940,365,2024-01-07,2026-11-14
+3200607,"Aracruz","com_serie_na_gold",747,313,782,2024-01-01,2026-11-14,940,512,2024-01-07,2026-11-14
+3200706,"Atílio Vivácqua","com_serie_na_gold",325,71,355,2024-01-01,2026-11-14,940,155,2024-01-07,2026-11-14
+3200805,"Baixo Guandu","com_serie_na_gold",460,202,494,2024-01-01,2026-11-14,940,280,2024-01-07,2026-11-14
+3200904,"Barra de São Francisco","com_serie_na_gold",564,200,598,2024-01-01,2026-11-14,940,331,2024-01-07,2026-11-14
+3201001,"Boa Esperança","com_serie_na_gold",403,113,430,2024-01-13,2026-11-12,940,212,2024-01-07,2026-11-14
+3201209,"Cachoeiro de Itapemirim","com_serie_na_gold",931,604,964,2024-01-01,2026-11-14,940,762,2024-01-07,2026-11-14
+3201407,"Castelo","com_serie_na_gold",592,197,628,2024-01-04,2026-11-14,940,365,2024-01-07,2026-11-14
+3201506,"Colatina","com_serie_na_gold",917,576,950,2024-01-01,2026-11-14,940,741,2024-01-07,2026-11-14
+3201605,"Conceição da Barra","com_serie_na_gold",232,6,259,2024-02-16,2026-11-11,940,13,2024-01-07,2026-11-14
+3201704,"Conceição do Castelo","com_serie_na_gold",240,64,276,2024-01-04,2026-11-14,940,146,2024-01-07,2026-11-14
+3201902,"Domingos Martins","com_serie_na_gold",553,193,587,2024-01-07,2026-11-14,940,336,2024-01-07,2026-11-14
+3202108,"Ecoporanga","com_serie_na_gold",82,2,113,2024-01-13,2026-10-24,940,2,2024-01-07,2026-11-14
+3202207,"Fundão","com_serie_na_gold",345,10,372,2024-01-01,2026-11-14,940,24,2024-01-07,2026-11-14
+3202306,"Guaçuí","com_serie_na_gold",569,226,605,2024-01-01,2026-11-14,940,361,2024-01-07,2026-11-14
+3202405,"Guarapari","com_serie_na_gold",902,520,935,2024-01-01,2026-11-14,940,688,2024-01-07,2026-11-14
+3202454,"Ibatiba","com_serie_na_gold",423,129,459,2024-01-01,2026-11-14,940,236,2024-01-07,2026-11-14
+3202504,"Ibiraçu","com_serie_na_gold",241,67,279,2024-01-07,2026-11-14,940,137,2024-01-07,2026-11-14
+3202603,"Iconha","com_serie_na_gold",419,123,451,2024-01-07,2026-11-13,940,195,2024-01-07,2026-11-14
+3202652,"Irupi","com_serie_na_gold",284,87,316,2024-01-01,2026-11-14,940,129,2024-01-07,2026-11-14
+3202702,"Itaguaçu","com_serie_na_gold",354,13,393,2024-01-19,2026-11-14,940,19,2024-01-07,2026-11-14
+3202801,"Itapemirim","com_serie_na_gold",368,110,389,2024-01-19,2026-11-14,940,201,2024-01-07,2026-11-14
+3203007,"Iúna","com_serie_na_gold",429,33,463,2024-01-01,2026-11-14,940,72,2024-01-07,2026-11-14
+3203056,"Jaguaré","com_serie_na_gold",454,152,486,2024-01-01,2026-11-14,940,267,2024-01-07,2026-11-14
+3203106,"Jerônimo Monteiro","com_serie_na_gold",417,129,449,2024-01-01,2026-11-14,940,217,2024-01-07,2026-11-14
+3203205,"Linhares","com_serie_na_gold",936,660,969,2024-01-01,2026-11-14,940,758,2024-01-07,2026-11-14
+3203304,"Mantenópolis","com_serie_na_gold",284,23,315,2024-01-07,2026-11-08,940,49,2024-01-07,2026-11-14
+3203320,"Marataízes","com_serie_na_gold",794,355,835,2024-01-01,2026-11-14,940,589,2024-01-07,2026-11-14
+3203403,"Mimoso do Sul","com_serie_na_gold",424,148,456,2024-01-01,2026-11-14,940,263,2024-01-07,2026-11-14
+3203502,"Montanha","com_serie_na_gold",354,106,388,2024-01-10,2026-11-14,940,185,2024-01-07,2026-11-14
+3203700,"Muniz Freire","com_serie_na_gold",337,15,366,2024-01-01,2026-11-14,940,32,2024-01-07,2026-11-14
+3203809,"Muqui","com_serie_na_gold",299,95,331,2024-01-01,2026-11-14,940,140,2024-01-07,2026-11-14
+3203908,"Nova Venécia","com_serie_na_gold",649,232,684,2024-01-01,2026-11-14,940,381,2024-01-07,2026-11-14
+3204203,"Piúma","com_serie_na_gold",573,178,608,2024-01-04,2026-11-14,940,322,2024-01-07,2026-11-14
+3204252,"Ponto Belo","com_serie_na_gold",274,8,303,2024-01-10,2026-11-14,940,18,2024-01-07,2026-11-14
+3204302,"Presidente Kennedy","com_serie_na_gold",252,4,285,2024-01-19,2026-11-14,940,6,2024-01-07,2026-11-14
+3204500,"Santa Leopoldina","com_serie_na_gold",251,72,278,2024-01-01,2026-11-14,940,127,2024-01-07,2026-11-14
+3204559,"Santa Maria de Jetibá","com_serie_na_gold",519,205,555,2024-01-01,2026-11-14,940,359,2024-01-07,2026-11-14
+3204609,"Santa Teresa","com_serie_na_gold",427,150,464,2024-01-04,2026-11-14,940,271,2024-01-07,2026-11-14
+3204708,"São Gabriel da Palha","com_serie_na_gold",487,56,521,2024-01-01,2026-11-14,940,125,2024-01-07,2026-11-14
+3204906,"São Mateus","com_serie_na_gold",875,439,909,2024-01-01,2026-11-14,940,657,2024-01-07,2026-11-14
+3205002,"Serra","com_serie_na_gold",944,801,977,2024-01-01,2026-11-14,940,775,2024-01-07,2026-11-14
+3205010,"Sooretama","com_serie_na_gold",378,133,411,2024-01-04,2026-11-14,940,200,2024-01-07,2026-11-14
+3205069,"Venda Nova do Imigrante","com_serie_na_gold",490,180,525,2024-01-01,2026-11-14,940,322,2024-01-07,2026-11-14
+3205101,"Viana","com_serie_na_gold",933,661,966,2024-01-01,2026-11-14,940,762,2024-01-07,2026-11-14
+3205176,"Vila Valério","com_serie_na_gold",240,52,278,2024-01-04,2026-11-14,940,104,2024-01-07,2026-11-14
+3205200,"Vila Velha","com_serie_na_gold",944,800,977,2024-01-01,2026-11-14,940,775,2024-01-07,2026-11-14
+3205309,"Vitória","com_serie_na_gold",944,783,977,2024-01-01,2026-11-14,940,774,2024-01-07,2026-11-14
+3200169,"Água Doce do Norte","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3200136,"Águia Branca","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3200359,"Alto Rio Novo","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3200508,"Apiacá","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3201100,"Bom Jesus do Norte","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3201159,"Brejetuba","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3201308,"Cariacica","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3201803,"Divino de São Lourenço","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3202009,"Dores do Rio Preto","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3202256,"Governador Lindenberg","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3202553,"Ibitirama","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3202900,"Itarana","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3203130,"João Neiva","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3203163,"Laranja da Terra","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3203346,"Marechal Floriano","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3203353,"Marilândia","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3203601,"Mucurici","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3204005,"Pancas","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3204351,"Rio Bananal","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3204401,"Rio Novo do Sul","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3204658,"São Domingos do Norte","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3204807,"São José do Calçado","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3204955,"São Roque do Canaã","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3205036,"Vargem Alta","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA
+3205150,"Vila Pavão","nunca_aparece_no_google",0,0,0,NA,NA,0,0,NA,NA

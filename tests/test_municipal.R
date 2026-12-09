@@ -89,4 +89,17 @@ teste("zeros_so_sao_interpolados_entre_dias_consecutivos", function() {
   stopifnot(all(dias == 5), identical(as.numeric(semanas), c(5, 0, 0, 5)))
 })
 
+teste("trava_sinal_municipal_conta_sequencia_zerada_no_final", function() {
+  sm <- data.frame(municipio_padronizado = rep(c("A", "B"), each = 8),
+                   data = rep(as.Date("2024-01-07") + 7 * (0:7), 2),
+                   valor = c(5, 0, 3, 2, 0, 0, 0, 0,  1, 0, 2, 4, 0, 0, 0, 0))
+  a <- gt_avaliar_sinal_municipal(sm, limite_final = 3L)
+  stopifnot(a$semanas == 8L, a$semanas_zeradas == 5L, a$zeradas_no_final == 4L, isTRUE(a$excede),
+            a$primeira_zerada_do_final == as.Date("2024-01-07") + 7 * 4,
+            !gt_avaliar_sinal_municipal(sm, limite_final = 4L)$excede)
+  sem_final <- sm; sem_final$valor[sem_final$data == max(sem_final$data)] <- 1
+  b <- gt_avaliar_sinal_municipal(sem_final)
+  stopifnot(b$zeradas_no_final == 0L, !b$excede, is.na(b$primeira_zerada_do_final))
+})
+
 cat("\nTESTES_MUNICIPAIS_OK:", length(provas), "\n")

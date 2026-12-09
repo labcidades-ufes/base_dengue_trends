@@ -178,6 +178,17 @@ with DAG(
                 "GOOGLE_TRENDS_GOLD_MUNICIPAL",
                 "true",
             ),
+            # Trava de qualidade da Gold municipal: com "true", a execucao falha
+            # quando as ultimas semanas (limite abaixo) nao tem sinal em nenhum
+            # municipio. Com "false" so registra o ALERTA_SINAL_MUNICIPAL no log.
+            "TRENDS_GOLD_EXIGIR_SINAL_MUNICIPAL": os.getenv(
+                "GOOGLE_TRENDS_GOLD_EXIGIR_SINAL_MUNICIPAL",
+                "false",
+            ),
+            "TRENDS_GOLD_LIMITE_SEMANAS_SEM_SINAL": os.getenv(
+                "GOOGLE_TRENDS_GOLD_LIMITE_SEMANAS_SEM_SINAL",
+                "4",
+            ),
             # Largura das janelas que alimentam a SERIE ESTADUAL. Vazio usa o
             # acervo inteiro. O recorte municipal usa sempre as de sete dias,
             # porque o mapa por cidade nao produz serie numa janela larga.
@@ -207,3 +218,106 @@ with DAG(
 
     # Padrao do dag_template do datalake.
     coleta >> pre_processamento >> processamento >> exportacao
+
+
+# ---------------------------------------------------------------------------
+# Atualizacao mensal da SERIE ESTADUAL.
+#
+# A rotina diaria (acima) coleta janelas de sete dias, que alimentam so o recorte
+# municipal; a Gold estadual vem das janelas largas e so avanca quando uma janela larga
+# nova e coletada. Esta DAG faz essa coleta uma vez por mes: duas janelas de 240 dias
+# terminando em D-4, com passo de 120 (a segunda se sobrepoe a primeira em 120 dias e a
+# ultima janela larga do acervo em boa parte). Usa as mesmas imagens e a mesma Gold; o
+# portao de comparabilidade continua valendo (TRENDS_GOLD_PERMITIR_COMPONENTES=false):
+# se uma janela nova nao se ligar ao acervo por falta de sobreposicao com sinal, a Gold
+# bloqueia o snapshot em vez de publicar uma serie sem ligacao. Em baixa temporada isso
+# pode acontecer; nesse caso a Gold anterior continua valendo e basta repetir no mes seguinte.
+# Fica PAUSADA na criacao: ligar so depois de uma execucao manual bem-sucedida.
+# O horario (dia 2, 11:17) foge do da rotina diaria (05:23), que termina em minutos,
+# porque as duas DAGs escrevem na mesma Gold.
+# ---------------------------------------------------------------------------
+CONFIG_SERIE_ESTADUAL = (
+    '{"largura_dias": 240, "passo_dias": 120, "limite_janelas": 2, '
+    '"pausa_entre_coletas_segundos": 60}'
+)
+ENV_LOTE_ESTADUAL = {**ENV_LOTE, "TRENDS_CONFIG_JSON": CONFIG_SERIE_ESTADUAL}
+
+with DAG(
+    dag_id="base_dengue_trends_estadual",
+    description="Dengue ES, Google Trends: atualizacao mensal da serie estadual (janelas de 240 dias)",
+    start_date=pendulum.datetime(2024, 1, 1, tz=TZ),
+    schedule="17 11 2 * *",
+    catchup=False,
+    max_active_runs=1,
+    is_paused_upon_creation=True,
+    default_args=DEFAULT_ARGS,
+    tags=["labcidades", "google-trends", "dengue", "serie-estadual"],
+) as dag_estadual:
+
+    coleta_estadual = DockerOperator(
+        task_id="coleta_trends_estadual",
+        image="base_dengue_trends-coleta:latest",
+        docker_url="unix://var/run/docker.sock",
+        api_version="auto",
+        network_mode=REDE,
+        mount_tmp_dir=False,
+        auto_remove="success",
+        shm_size=2147483648,
+        environment={
+            **ENV_LOTE_ESTADUAL,
+            **minio_env(),
+            "TRENDS_XVFB": os.getenv("GOOGLE_TRENDS_XVFB", "false"),
+        },
+        do_xcom_push=False,
+        execution_timeout=timedelta(hours=6),
+    )
+
+    pre_processamento_estadual = DockerOperator(
+        task_id="pre_processamento_trends_estadual",
+        image="base_dengue_trends-pre_processamento:latest",
+        docker_url="unix://var/run/docker.sock",
+        api_version="auto",
+        network_mode=REDE,
+        mount_tmp_dir=False,
+        auto_remove="success",
+        environment={**ENV_LOTE_ESTADUAL, **minio_env()},
+        do_xcom_push=False,
+        execution_timeout=timedelta(hours=6),
+    )
+
+    processamento_estadual = DockerOperator(
+        task_id="processamento_trends_estadual",
+        image="base_dengue_trends-processamento:latest",
+        docker_url="unix://var/run/docker.sock",
+        api_version="auto",
+        network_mode=REDE,
+        mount_tmp_dir=False,
+        auto_remove="success",
+        environment={
+            **ENV_LOTE_ESTADUAL,
+            "TRENDS_GOLD_PUBLICAR": "true",
+            "TRENDS_GOLD_RESULTADOS": "/resultados_gold",
+            "TRENDS_GOLD_PERMITIR_COMPONENTES": "false",
+            "TRENDS_GOLD_MUNICIPAL": os.getenv("GOOGLE_TRENDS_GOLD_MUNICIPAL", "true"),
+            "TRENDS_GOLD_LARGURA": os.getenv("GOOGLE_TRENDS_GOLD_LARGURA", ""),
+            "TRENDS_GOLD_EXIGIR_SINAL_MUNICIPAL": "false",
+            **minio_env(),
+        },
+        do_xcom_push=False,
+        execution_timeout=timedelta(hours=6),
+    )
+
+    exportacao_estadual = DockerOperator(
+        task_id="exportacao_trends_estadual",
+        image="base_dengue_trends-exportacao:latest",
+        docker_url="unix://var/run/docker.sock",
+        api_version="auto",
+        network_mode=REDE,
+        mount_tmp_dir=False,
+        auto_remove="success",
+        environment={"TZ": TZ, **minio_env()},
+        do_xcom_push=False,
+        execution_timeout=timedelta(hours=1),
+    )
+
+    coleta_estadual >> pre_processamento_estadual >> processamento_estadual >> exportacao_estadual

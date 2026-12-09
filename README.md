@@ -60,6 +60,24 @@ Exemplo, histórico estadual em janelas longas:
 {"data_inicio":"2011-01-01","data_fim":"2014-03-08","largura_dias":240,"passo_dias":120,"limite_janelas":32}
 ```
 
+### Atualização mensal da série estadual
+
+A rotina diária só alimenta o recorte municipal. Para manter a série estadual em dia, a DAG
+`base_dengue_trends_estadual` (mesmo arquivo, mesmas imagens, `17 11 2 * *`, **pausada na criação**)
+coleta duas janelas de 240 dias terminando em D−4 e reprocessa Silver, Gold e exportação. O portão
+de comparabilidade continua ligado: se uma janela nova não se ligar ao acervo (em baixa temporada a
+sobreposição pode não ter sinal), a Gold bloqueia o snapshot e a anterior continua valendo. Rodar
+uma vez à mão antes de despausar.
+
+### Travas de qualidade da Gold municipal
+
+A Gold registra `GATE_SINAL_MUNICIPAL` (semanas sem sinal em nenhum município e sequência zerada no
+final da série). Acima de `GOOGLE_TRENDS_GOLD_LIMITE_SEMANAS_SEM_SINAL` (padrão 4) imprime
+`ALERTA_SINAL_MUNICIPAL`; com `GOOGLE_TRENDS_GOLD_EXIGIR_SINAL_MUNICIPAL=true` a execução falha. Em
+baixa temporada o Google devolve zero abaixo de um volume mínimo, então o padrão é só avisar. Para
+localizar a causa de uma sequência zerada, `tests/diagnosticos/diagnostico_municipios_por_janela.R`
+conta municípios por janela na Silver e na Gold, sem escrever nada.
+
 ## O que cada etapa faz
 
 - **Coleta** (`coleta_trends`): consulta o Google Trends e grava na Bronze os arquivos de origem, sem alterá-los.
@@ -116,7 +134,6 @@ forçar coleta e usar ID novo para a Gold.
 - [Método estadual e diferenças explícitas](docs/metodologia_estadual.md)
 - [Pendências e decisões](docs/PENDENCIAS.md)
 - [Retomada da Silver (testes)](tests/retomada_automatica/README.md)
-- [Migração de prefixos da base antiga](tests/manutencao/migrar_para_bases_separadas.R)
 - [Ficha da base](metadados.yml)
 
 ## Referência e atribuição

@@ -329,3 +329,9 @@ historico:
     DAG, imagens e scripts renomeados. O processamento fica restrito aos indicadores de busca; a associação
     buscas x casos sai desta base e vai para o painel_dengue. Dados existentes copiados
     para os novos prefixos, sem apagar os antigos.
+- data: '2026-12-09'
+  tipo: mudanca
+  descricao: Trava de qualidade da Gold municipal (GATE_SINAL_MUNICIPAL, aviso por padrão e falha opcional
+    por variável de ambiente), script de diagnóstico de municípios por janela, DAG mensal pausada para
+    atualizar a série estadual (base_dengue_trends_estadual) e remoção do script de migração de prefixos,
+    que já cumpriu o papel.

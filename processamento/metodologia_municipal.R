@@ -164,3 +164,28 @@ gt_calcular_municipal <- function(geograficos, serie_estadual, pesos) {
     janelas_sem_sinal = janelas_sem_sinal
   )
 }
+
+
+# Trava de qualidade da Gold municipal: semanas em que NENHUM municipio tem sinal.
+# Em baixa extrema isso e esperado; uma sequencia longa no FINAL da serie indica que a
+# fonte ou a coleta parou de trazer municipios, e o painel mostraria isso como lacuna.
+# Devolve o balanco; quem chama decide se so avisa ou interrompe (ver o Processamento).
+gt_avaliar_sinal_municipal <- function(serie_municipal, limite_final = 4L) {
+  soma <- tapply(serie_municipal$valor, as.character(serie_municipal$data),
+                 function(x) sum(x, na.rm = TRUE))
+  datas <- as.Date(names(soma))
+  ordem <- order(datas)
+  datas <- datas[ordem]
+  soma <- as.numeric(soma)[ordem]
+  zeradas <- !is.finite(soma) | soma <= 0
+  final <- 0L
+  i <- length(zeradas)
+  while (i >= 1L && zeradas[i]) { final <- final + 1L; i <- i - 1L }
+  list(semanas = length(soma),
+       semanas_zeradas = sum(zeradas),
+       zeradas_no_final = final,
+       primeira_zerada_do_final = if (final > 0L) datas[length(datas) - final + 1L] else as.Date(NA),
+       ultima_data = max(datas),
+       limite_final = as.integer(limite_final),
+       excede = final > limite_final)
+}

@@ -45,4 +45,19 @@ dag = DagBag(dag_folder=str(root), include_examples=False, safe_mode=False).dags
 for task in dag.tasks:
     task.render_template_fields({"run_id": "manual__teste", "dag_run": SimpleNamespace(conf=None)})
     assert task.environment["TRENDS_CONFIG_JSON"] == "{}"
+# Atualizacao mensal da serie estadual: mesmas imagens, configuracao fixa de janelas largas.
+est = bag.dags["base_dengue_trends_estadual"]
+assert set(est.task_ids) == {"coleta_trends_estadual", "pre_processamento_trends_estadual",
+                             "processamento_trends_estadual", "exportacao_trends_estadual"}
+assert est.max_active_runs == 1 and not est.catchup and est.is_paused_upon_creation
+resumo_est = getattr(est.timetable, "summary", None) or getattr(est, "schedule_interval", None)
+assert resumo_est == "17 11 2 * *", resumo_est
+for task in est.tasks:
+    assert task.owner not in ("airflow", "labcidades", ""), task.owner
+    assert task.on_failure_callback, task.task_id
+    assert task.environment["MINIO_BUCKET"] or task.task_id.startswith("exportacao")
+conf_est = json.loads(est.get_task("coleta_trends_estadual").environment["TRENDS_CONFIG_JSON"])
+assert conf_est == {"largura_dias": 240, "passo_dias": 120, "limite_janelas": 2,
+                    "pausa_entre_coletas_segundos": 60}, conf_est
+assert est.get_task("processamento_trends_estadual").environment["TRENDS_GOLD_PERMITIR_COMPONENTES"] == "false"
 print("TESTES_DAG_AIRFLOW_OK")

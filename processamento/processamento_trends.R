@@ -1060,6 +1060,26 @@ if (gold_municipal_ativa) {
     sep = ""
   )
 
+  # Trava de qualidade: sequencia de semanas sem sinal em nenhum municipio no final da serie.
+  sinal_municipal <- gt_avaliar_sinal_municipal(
+    resultado_municipal$serie_municipal,
+    limite_final = suppressWarnings(as.integer(Sys.getenv("TRENDS_GOLD_LIMITE_SEMANAS_SEM_SINAL", "4")))
+  )
+  cat(
+    "GATE_SINAL_MUNICIPAL: ", sinal_municipal$semanas_zeradas, " de ", sinal_municipal$semanas,
+    " semanas sem sinal | sem sinal no final: ", sinal_municipal$zeradas_no_final,
+    " (limite ", sinal_municipal$limite_final, ")\n", sep = ""
+  )
+  if (isTRUE(sinal_municipal$excede)) {
+    aviso_sinal <- sprintf(
+      "as ultimas %d semanas (desde %s ate %s) nao tem sinal em nenhum municipio; conferir a coleta e a Silver (tests/diagnosticos/diagnostico_municipios_por_janela.R).",
+      sinal_municipal$zeradas_no_final, format(sinal_municipal$primeira_zerada_do_final),
+      format(sinal_municipal$ultima_data))
+    if (tolower(Sys.getenv("TRENDS_GOLD_EXIGIR_SINAL_MUNICIPAL", "false")) %in% c("true", "1", "yes"))
+      stop("GATE_SINAL_MUNICIPAL: ", aviso_sinal)
+    cat("ALERTA_SINAL_MUNICIPAL: ", aviso_sinal, "\n", sep = "")
+  }
+
   if (length(resultado_municipal$municipios_sem_peso)) {
     cat(
       "MUNICIPIOS_SEM_PESO: ",
