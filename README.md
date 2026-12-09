@@ -98,6 +98,17 @@ valor por município para o período inteiro consultado. A base usa dois tipos d
   pelo total estadual acumulado em sete dias. Município que o Google não lista na semana é
   "não listado", nunca zero. A semana é domingo a sábado, para bater com os casos.
 
+**Largura da janela municipal.** Em 09/12/2026 comparamos janelas de 7, 14 e 28 dias (52, 26 e 13
+janelas contíguas, 2024-01-07 a 2025-01-04, com repetição de parte das consultas) contra os casos
+por município, agregados em blocos de 28 dias. A correlação com os casos praticamente não muda com
+a largura (mediana de Spearman no mesmo bloco 0,769, 0,751 e 0,767; no bloco seguinte 0,664, 0,654
+e 0,641), a cobertura por bloco é igual (cerca de 41% dos municípios com sinal) e a concordância
+espacial cai levemente com a largura (0,417, 0,401 e 0,384). A mesma consulta repetida devolve
+dados idênticos. Decisão: manter janelas de sete dias, a única largura que dá série semanal.
+Limite: o nível municipal usa o nível estadual, igual nas três larguras, então parte da correlação
+vem da série estadual; o teste não isola a contribuição da janela municipal.
+Scripts: `tests/diagnosticos/experimento_largura_janela.R` e `analise_largura_janela.R`.
+
 ### Mudanças de medição do Google
 
 O gráfico do ES traz três notas: 1º/01/2011 (atribuição geográfica, retroativa; início da base),
