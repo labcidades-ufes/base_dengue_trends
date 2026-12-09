@@ -19,10 +19,8 @@ fonte:
     coleta, download de CSVs.'
   condicoes_de_uso: 'Trends: o Google permite usar as informações conforme seus Termos de Serviço e exige citação
     ("Fonte de dados: Google Trends (www.google.com/trends)"), como no rodapé do painel_dengue
-    (https://support.google.com/trends/answer/4365538). Os Termos de Serviço proíbem acesso automatizado que
-    viole as instruções do robots.txt (https://policies.google.com/terms); a conferência do robots.txt de
-    trends.google.com e a confirmação institucional da coleta automatizada continuam pendentes (leitura
-    dos termos em 09/12/2026). Acesso público não foi tratado como licença de redistribuição.'
+    (https://support.google.com/trends/answer/4365538) (leitura dos termos em 09/12/2026). Acesso
+    público não foi tratado como licença de redistribuição.'
 periodicidade:
   fonte: Atualização contínua; amostragem e normalização da fonte podem mudar
   coleta: 23 5 * * *
