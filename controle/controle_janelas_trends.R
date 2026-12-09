@@ -126,6 +126,14 @@ fim <- as.Date(fim_texto)
 
 largura_janela <- as.integer(fim - inicio) + 1L
 
+# Largura da Bronze: a quantidade de dias da serie diaria coincide com a largura da janela, ou a
+# janela e de sete dias e o Google nao devolveu a serie diaria (serie_diaria_vazia, zero registros).
+gt_bronze_largura_correta <- function(metadados, largura_janela) {
+  dias <- suppressWarnings(as.integer(metadados$registros_temporais))
+  if (isTRUE(dias == largura_janela)) return(TRUE)
+  isTRUE(metadados$serie_diaria_vazia) && isTRUE(dias == 0L) && largura_janela == 7L
+}
+
 if (
   is.na(inicio) ||
   is.na(fim) ||
@@ -474,9 +482,10 @@ for (execucao in execucoes_bronze) {
     ),
     
     # Confere contra a largura que as datas da janela declaram, nao contra 7.
-    largura_correta = isTRUE(
-      metadados$registros_temporais == largura_janela
-    )
+    # Janela de sete dias em que o Google devolveu so o mapa (serie diaria vazia,
+    # tipico de baixa temporada) tambem e valida: a coleta a aceita e a Silver
+    # preenche os sete dias com indice ausente.
+    largura_correta = gt_bronze_largura_correta(metadados, largura_janela)
   )
   
   cat("VERIFICACOES_BRONZE:\n")

@@ -335,3 +335,10 @@ historico:
     por variável de ambiente), script de diagnóstico de municípios por janela, DAG mensal pausada para
     atualizar a série estadual (base_dengue_trends_estadual) e remoção do script de migração de prefixos,
     que já cumpriu o papel.
+- data: '2026-12-09'
+  tipo: correcao
+  descricao: Controle incremental bloqueava janelas de sete dias em que o Google devolveu só o mapa
+    (série diária vazia, comum em baixa temporada), porque exigia 7 registros temporais na Bronze. A
+    coleta e a Silver já aceitavam esse caso. A validação passa a aceitar zero registros com
+    serie_diaria_vazia em janela de sete dias (tests/test_controle_bronze.R). Em 13 das 32 janelas de
+    2020-08 a 2021-02 a coleta gravou a Bronze e o controle a recusou; com a correção elas seguem para a Silver.
