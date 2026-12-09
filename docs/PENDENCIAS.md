@@ -34,7 +34,7 @@
 
 - [ ] Trocar `controle/minio_compartilhado.R` pelas funções do `utils.R` do datalake.
 - [ ] Consumir a Silver de `base_municipios_brasil` no lugar de `municipios_ibge.csv`.
-- [ ] `painel_dengue`: base própria, em etapa posterior, que consome a Gold de `base_dengue_trends` e a de `base_dengue_casos` e calcula a defasagem entre buscas e casos. O rascunho da associação (código e testes) foi retirado desta base e guardado fora das DAGs.
+- [x] `painel_dengue`: base própria criada; consome a Gold de `base_dengue_trends` e a de `base_dengue_casos` e calcula a defasagem entre buscas e casos.
 
 ## Admissão em produção (checklist da wiki)
 

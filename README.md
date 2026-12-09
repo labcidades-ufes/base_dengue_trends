@@ -6,7 +6,7 @@ Base LabCidades com o **interesse de busca por "Dengue" no Google Trends no Esp�
 no estado e por município, desde 2011-01-01. Os índices são relativos: não representam contagem
 de buscas, casos ou incidência. Os casos reais ficam na base irmã
 [`base_dengue_casos`](../base_dengue_casos); esta base não os lê. A comparação entre buscas e
-casos será feita no `painel_dengue`, em etapa posterior.
+casos é feita na base [`painel_dengue`](../painel_dengue), que consome a Gold desta base.
 
 ```text
 base_dengue_trends/

@@ -5,7 +5,7 @@ descricao: 'Interesse de pesquisa por "Dengue" no Google Trends no Espírito San
   e por município, obtidos por um navegador embutido na imagem de coleta. Preserva os CSVs de origem na
   Bronze, padroniza em Parquet na Silver e publica uma Gold estadual (série versionada) e uma Gold municipal,
   calculadas só a partir das buscas. Os casos (InfoDengue e SINAN) pertencem à base_dengue_casos; a comparação
-  entre buscas e casos será feita no painel_dengue.'
+  entre buscas e casos é feita na base painel_dengue.'
 curador:
   nome: Maycon Ricardo Carneiro Brendler
   contato: null
@@ -198,7 +198,7 @@ dependencias:
   consome:
   - base_municipios_brasil
   consumida_por:
-  - painel_dengue (futuro)
+  - painel_dengue
   infraestrutura:
   - Airflow com provider Docker e socket do daemon
   - Imagem base utils-r_duckdb versionada
@@ -327,5 +327,5 @@ historico:
   tipo: separacao_de_bases
   descricao: Separação de base_dengue em base_dengue_trends (esta) e base_dengue_casos. Prefixos MinIO,
     DAG, imagens e scripts renomeados. O processamento fica restrito aos indicadores de busca; a associação
-    buscas x casos sai desta base e vai para o painel_dengue (etapa posterior). Dados existentes copiados
+    buscas x casos sai desta base e vai para o painel_dengue. Dados existentes copiados
     para os novos prefixos, sem apagar os antigos.
