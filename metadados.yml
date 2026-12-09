@@ -1,5 +1,5 @@
 # Ficha conforme wiki/Ficha-da-Base.md do datalake fornecido.
-# Curador com contato registrado e data de designação a confirmar; não equivale a admissão em produção.
+# Contato e data de designação do curador registrados por ele; confirmação formal do gestor pendente; não equivale a admissão em produção.
 identificador: base_dengue_trends
 descricao: 'Interesse de pesquisa por "Dengue" no Google Trends no Espírito Santo: índices relativos estaduais
   e por município, obtidos por um navegador embutido na imagem de coleta. Preserva os CSVs de origem na
@@ -8,11 +8,10 @@ descricao: 'Interesse de pesquisa por "Dengue" no Google Trends no Espírito San
   entre buscas e casos é feita na base painel_dengue.'
 curador:
   nome: Maycon Ricardo Carneiro Brendler
-  contato: mayconbrendler9@gmail.com
-  designado_em: null
-  status: curador responsável pela migração e pela operação da base, confirmado por ele em 09/12/2026; contato
-    informado por ele (e-mail pessoal); data da designação a registrar e confirmação formal do gestor do
-    datalake pendentes.
+  contato: maycon.brendler@edu.ufes.br
+  designado_em: '2026-09-23'
+  status: curador responsável pela migração e pela operação da base; contato e data da designação informados
+    por ele em 09/12/2026; confirmação formal do gestor do datalake pendente.
 estado: homologacao
 criticidade: exploratoria
 fonte:

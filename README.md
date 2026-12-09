@@ -1,6 +1,6 @@
 # base_dengue_trends
 
-**Estado:** homologação · **Criticidade:** exploratória · **Curador:** Maycon Ricardo Carneiro Brendler (contato e data de designação a registrar pelo gestor do datalake)
+**Estado:** homologação · **Criticidade:** exploratória · **Curador:** Maycon Ricardo Carneiro Brendler (maycon.brendler@edu.ufes.br; designado em 23/09/2026, confirmação formal do gestor do datalake pendente)
 
 Base LabCidades com o **interesse de busca por "Dengue" no Google Trends no Espírito Santo**,
 no estado e por município, desde 2011-01-01. Os índices são relativos: não representam contagem
