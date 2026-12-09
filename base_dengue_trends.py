@@ -191,5 +191,19 @@ with DAG(
         execution_timeout=timedelta(hours=30),
     )
 
+    # Reformata a Gold (CSV e XLSX em dataviz/base_dengue_trends/); nao calcula nada.
+    exportacao = DockerOperator(
+        task_id="exportacao_trends",
+        image="base_dengue_trends-exportacao:latest",
+        docker_url="unix://var/run/docker.sock",
+        api_version="auto",
+        network_mode=REDE,
+        mount_tmp_dir=False,
+        auto_remove="success",
+        environment={"TZ": TZ, **minio_env()},
+        do_xcom_push=False,
+        execution_timeout=timedelta(hours=1),
+    )
+
     # Padrao do dag_template do datalake.
-    coleta >> pre_processamento >> processamento
+    coleta >> pre_processamento >> processamento >> exportacao

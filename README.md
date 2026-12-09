@@ -65,6 +65,7 @@ Exemplo, histórico estadual em janelas longas:
 - **Coleta** (`coleta_trends`): consulta o Google Trends e grava na Bronze os arquivos de origem, sem alterá-los.
 - **Pré-processamento** (`pre_processamento_trends`): valida a Bronze, limpa e padroniza em Parquet na Silver (série diária, interesse por município, qualidade).
 - **Processamento** (`processamento_trends`): gera os indicadores de busca da Gold, só a partir das buscas, pelo método do projeto original.
+- **Exportação** (`exportacao_trends`): lê a Gold e grava CSV e XLSX em `dataviz/base_dengue_trends/`. Não calcula nada.
 
 ## Método
 
