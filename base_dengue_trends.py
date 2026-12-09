@@ -1,0 +1,195 @@
+"""LabCidades: Dengue ES, Google Trends - 3 tarefas DockerOperator.
+
+A coleta e o pre-processamento percorrem as janelas dentro dos respectivos
+containers R. A Gold e executada apenas uma vez apos a Silver.
+Os casos de dengue (InfoDengue e SINAN) ficam na base irma base_dengue_casos. A
+comparacao entre buscas e casos fica no painel_dengue, em etapa posterior.
+
+A base nao declara servico, volume ou variavel propria no stack do datalake:
+o navegador roda dentro da imagem de coleta e o acesso ao MinIO usa as
+variaveis MINIO_* que o datalake ja padroniza.
+"""
+
+import os
+from datetime import timedelta
+
+import pendulum
+from airflow import DAG
+from airflow.providers.docker.operators.docker import DockerOperator
+
+TZ = "America/Sao_Paulo"
+
+# "or" e nao o default de getenv: uma variavel definida como vazia no Compose
+# chegaria como "" e viraria um network_mode invalido.
+REDE = os.getenv("GOOGLE_TRENDS_DOCKER_NETWORK") or os.getenv("DOCKER_NETWORK")
+
+
+def minio_env():
+    """Credenciais do MinIO vindas das variaveis ja padronizadas do datalake."""
+    return {
+        "MINIO_ENDPOINT": os.getenv("MINIO_ENDPOINT", "minio:9000"),
+        "MINIO_ACCESS_KEY": os.getenv("MINIO_ACCESS_KEY", ""),
+        "MINIO_SECRET_KEY": os.getenv("MINIO_SECRET_KEY", ""),
+        "MINIO_BUCKET": os.getenv("MINIO_BUCKET", "airflow"),
+        "MINIO_USE_SSL": os.getenv("MINIO_USE_SSL", "false"),
+    }
+
+
+def alertar_falha(contexto):
+    """Alerta de falha exigido pela [G-13.1] da governanca do datalake.
+
+    Sempre registra no log uma linha unica e localizavel. Se
+    GOOGLE_TRENDS_ALERTA_EMAIL estiver definida e o Airflow tiver SMTP, tambem
+    envia o aviso. A falta de SMTP nunca derruba o callback nem mascara a
+    falha original da tarefa.
+    """
+    instancia = contexto.get("task_instance")
+    assunto = "ALERTA_FALHA_BASE_DENGUE_TRENDS: %s" % getattr(
+        instancia, "task_id", "desconhecida"
+    )
+    corpo = "dag=base_dengue_trends task=%s run=%s tentativa=%s log=%s" % (
+        getattr(instancia, "task_id", "?"),
+        contexto.get("run_id"),
+        getattr(instancia, "try_number", "?"),
+        getattr(instancia, "log_url", ""),
+    )
+    print(assunto, corpo, flush=True)
+    destinatarios = [
+        d.strip()
+        for d in os.getenv("GOOGLE_TRENDS_ALERTA_EMAIL", "").split(",")
+        if d.strip()
+    ]
+    if not destinatarios:
+        return
+    try:
+        from airflow.utils.email import send_email
+
+        send_email(to=destinatarios, subject=assunto, html_content=corpo)
+    except Exception as erro:
+        print("ALERTA_EMAIL_NAO_ENVIADO:", erro, flush=True)
+
+
+# A configuracao manual e validada dentro dos containers R.
+ENV_LOTE = {
+    "TZ": TZ,
+    "TRENDS_TERMO": "Dengue",
+    "TRENDS_GEO": "BR-ES",
+    "TRENDS_RUN_ID": "{{ run_id }}",
+    "TRENDS_CONFIG_JSON": "{{ (dag_run.conf or {}) | tojson }}",
+}
+
+DEFAULT_ARGS = {
+    # [G-4.1]: o owner e o curador nominal, nao a equipe nem "airflow".
+    "owner": "Maycon Ricardo Carneiro Brendler",
+    "depends_on_past": False,
+    "retries": 0,
+    "on_failure_callback": alertar_falha,
+}
+
+with DAG(
+    dag_id="base_dengue_trends",
+    description=(
+        "Dengue ES, Google Trends: "
+        "Bronze, Silver e Gold"
+    ),
+    start_date=pendulum.datetime(2024, 1, 1, tz=TZ),
+    # Diaria as 05:23 no fuso da DAG (America/Sao_Paulo). Hora fora do
+    # horario comercial e fora da hora cheia, para nao disputar o agendador
+    # com as outras DAGs. A janela termina em D-4, entao nao ha urgencia de
+    # frescor. Sem dag_run.conf o lote coleta as ultimas janelas terminando em
+    # D-4, reutilizando as que ja estao completas. Para recuperar historico,
+    # disparar manualmente com data_inicio e data_fim no dag_run.conf.
+    schedule="23 5 * * *",
+    catchup=False,
+    max_active_runs=1,
+    is_paused_upon_creation=True,
+    default_args=DEFAULT_ARGS,
+    tags=[
+        "labcidades",
+        "google-trends",
+        "dengue",
+        "bronze",
+        "silver",
+        "gold",
+    ],
+) as dag:
+
+    coleta = DockerOperator(
+        task_id="coleta_trends",
+        image="base_dengue_trends-coleta:latest",
+        docker_url="unix://var/run/docker.sock",
+        api_version="auto",
+        network_mode=REDE,
+        mount_tmp_dir=False,
+        auto_remove="success",
+        # shm pequeno demais derruba o Firefox dentro do container.
+        shm_size=2147483648,
+        environment={
+            **ENV_LOTE,
+            **minio_env(),
+            # true troca o headless por um servidor X virtual dentro da imagem,
+            # caso o Trends nao renderize sem ele.
+            "TRENDS_XVFB": os.getenv("GOOGLE_TRENDS_XVFB", "false"),
+        },
+        do_xcom_push=False,
+        execution_timeout=timedelta(hours=24),
+    )
+
+    pre_processamento = DockerOperator(
+        task_id="pre_processamento_trends",
+        image="base_dengue_trends-pre_processamento:latest",
+        docker_url="unix://var/run/docker.sock",
+        api_version="auto",
+        network_mode=REDE,
+        mount_tmp_dir=False,
+        auto_remove="success",
+        environment={**ENV_LOTE, **minio_env()},
+        do_xcom_push=False,
+        execution_timeout=timedelta(hours=24),
+    )
+
+    processamento = DockerOperator(
+        task_id="processamento_trends",
+        image="base_dengue_trends-processamento:latest",
+        docker_url="unix://var/run/docker.sock",
+        api_version="auto",
+        network_mode=REDE,
+        mount_tmp_dir=False,
+        auto_remove="success",
+        environment={
+            "TZ": TZ,
+            "TRENDS_TERMO": "Dengue",
+            "TRENDS_GEO": "BR-ES",
+            "TRENDS_RUN_ID": "{{ run_id }}",
+            "TRENDS_GOLD_PUBLICAR": "true",
+            "TRENDS_GOLD_RESULTADOS": "/resultados_gold",
+            "TRENDS_CONFIG_JSON": "{{ (dag_run.conf or {}) | tojson }}",
+            # Liberacao deliberada do portao de comparabilidade da Gold.
+            # Mantenha "false": mais de um componente com sinal positivo
+            # produz uma serie que so pode ser lida por componente.
+            "TRENDS_GOLD_PERMITIR_COMPONENTES": os.getenv(
+                "GOOGLE_TRENDS_GOLD_PERMITIR_COMPONENTES",
+                "false",
+            ),
+            # Gold municipal: participacao ponderada por Populacao x PIB sobre
+            # o nivel estadual. Exige escala unica, entao e ignorada sozinha
+            # quando a serie estadual tem mais de um componente.
+            "TRENDS_GOLD_MUNICIPAL": os.getenv(
+                "GOOGLE_TRENDS_GOLD_MUNICIPAL",
+                "true",
+            ),
+            # Largura das janelas que alimentam a SERIE ESTADUAL. Vazio usa o
+            # acervo inteiro. O recorte municipal usa sempre as de sete dias,
+            # porque o mapa por cidade nao produz serie numa janela larga.
+            "TRENDS_GOLD_LARGURA": os.getenv(
+                "GOOGLE_TRENDS_GOLD_LARGURA",
+                "",
+            ),
+            **minio_env(),
+        },
+        do_xcom_push=False,
+        execution_timeout=timedelta(hours=30),
+    )
+
+    # Padrao do dag_template do datalake.
+    coleta >> pre_processamento >> processamento

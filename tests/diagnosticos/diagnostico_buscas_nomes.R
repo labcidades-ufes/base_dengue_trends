@@ -1,0 +1,21 @@
+# Nomes devolvidos pelo Google que nao foram reconhecidos como municipio do ES, e busca por Cariacica.
+suppressPackageStartupMessages({ library(DBI); library(duckdb) })
+source("/app/minio_compartilhado.R")
+s3 <- gt_configurar_minio()
+uvs <- gt_ler_ultima_versao("silver", s3)$conteudos
+tmp <- tempfile(fileext = ".parquet"); writeBin(gt_baixar_objeto(uvs[["trends_interesse_geografico"]]$arquivo, s3), tmp)
+con <- DBI::dbConnect(duckdb::duckdb())
+q <- function(sql) print(DBI::dbGetQuery(con, sprintf(sql, tmp)), row.names = FALSE)
+cat("== Status de reconhecimento ==\n")
+q("SELECT status_municipio, count(*) AS linhas, count(DISTINCT municipio_original) AS nomes FROM read_parquet('%s') GROUP BY 1")
+cat("== Nomes nao reconhecidos mais frequentes ==\n")
+q("SELECT municipio_original, count(*) AS linhas, min(indice) AS indice_min, max(indice) AS indice_max FROM read_parquet('%s')
+   WHERE status_municipio <> 'municipio_es_reconhecido' GROUP BY 1 ORDER BY 2 DESC LIMIT 40")
+cat("== Qualquer linha que lembre Cariacica, Pancas, Marechal, Joao Neiva ==\n")
+q("SELECT municipio_original, status_municipio, count(*) AS linhas FROM read_parquet('%s')
+   WHERE lower(municipio_original) LIKE '%%cariaci%%' OR lower(municipio_original) LIKE '%%pancas%%'
+      OR lower(municipio_original) LIKE '%%marechal%%' OR lower(municipio_original) LIKE '%%neiva%%' GROUP BY 1, 2")
+cat("== Valores originais do indice (amostra de nao numericos) ==\n")
+q("SELECT indice_original, status_indice, count(*) AS linhas FROM read_parquet('%s') WHERE indice IS NULL GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 10")
+cat("DIAG_NOMES_OK\n")
+DBI::dbDisconnect(con, shutdown = TRUE)

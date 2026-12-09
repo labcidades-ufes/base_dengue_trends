@@ -1,0 +1,74 @@
+source('/app/metodologia_estadual.R')
+provas<-list()
+teste<-function(nome,f){f();provas[[nome]]<<-'APROVADO';cat('OK:',nome,'\n')}
+dados<-read.csv('/tests/series_auditadas.csv',stringsAsFactors=FALSE)
+dados$data<-as.Date(dados$data)
+ss<-split(dados,dados$janela);ss<-ss[order(names(ss))]
+vv<-data.frame(janela=names(ss),execucao=vapply(ss,function(d)d$id_execucao[1],character(1)),stringsAsFactors=FALSE)
+vv$chave_serie<-paste0('silver/base_dengue_trends/google_trends/BR-ES/janela=',vv$janela,'/execucao=',vv$execucao,'/serie_temporal.parquet')
+reais<-gt_calcular_estadual(ss,vv)
+teste('julho_com_dois_pares_sem_minimo_tres',function(){
+  j<-reais$janelas_processadas;z<-j[j$janela=='2024-07-12_2024-07-18',]
+  stopifnot(nrow(z)==1L,z$pares_positivos==2L,z$status_calibracao=='calibrada',z$alerta_poucos_pares_positivos)
+})
+teste('69_janelas_com_periodo_desconectado',function(){
+  h<-reais$serie_historica
+  stopifnot(reais$componentes==2L,nrow(h)==211L,all(is.finite(h$indice_reconstruido)),all(h$indice_reconstruido>=0&h$indice_reconstruido<=100),all(tapply(h$indice_reconstruido,h$componente_escala,max)==100))
+})
+fixture<-function(inicio,indices,id){
+  d<-data.frame(data=as.Date(inicio)+0:6,indice=indices,status_indice=ifelse(is.na(indices),'ausente',ifelse(indices==0,'zero_observado','observado')))
+  v<-data.frame(janela=paste0(inicio,'_',as.Date(inicio)+6),execucao=id,chave_serie=paste0('teste/',id))
+  list(d=d,v=v)
+}
+a<-fixture('2024-01-01',c(0,20,30,40,50,60,100),'a')
+b<-fixture('2024-01-01',c(20,20,30,40,50,60,100),'b')
+teste('media_leituras_repetidas_inclui_zero_e_preserva_ids',function(){
+  r<-gt_calcular_estadual(list(a$d,b$d),rbind(a$v,b$v))
+  stopifnot(r$grupos==1L,r$serie_historica$indice_medio_calibrado[1]==10,r$janelas_processadas$versoes_utilizadas==2L,setequal(jsonlite::fromJSON(r$janelas_processadas$ids_execucoes_origem),c('a','b')))
+})
+teste('uma_janela_e_apenas_zeros',function(){
+  z<-a$d;z$indice<-0;z$status_indice<-'zero_observado'
+  r<-gt_calcular_estadual(list(z),a$v)
+  stopifnot(all(r$serie_historica$indice_reconstruido==0),r$componentes==1L)
+})
+teste('zero_sobre_positivo_participa_da_media',function(){
+  x<-fixture('2024-01-04',c(0,50,60,100,70,80,90),'x')
+  r<-gt_calcular_estadual(list(a$d,x$d),rbind(a$v,x$v))
+  esperado<-mean(c(0/40,50/50,60/60,100/100))
+  stopifnot(r$componentes==1L,abs(r$janelas_processadas$semi_fator[2]-esperado)<1e-12)
+})
+teste('sem_fator_positivo_separa_periodos',function(){
+  x<-fixture('2024-01-04',rep(0,7),'z')
+  r<-gt_calcular_estadual(list(a$d,x$d),rbind(a$v,x$v))
+  stopifnot(r$componentes==2L,r$janelas_processadas$motivo_calibracao[2]=='semi_fator_nao_positivo')
+})
+teste('inf_na_primeira_ligacao_nao_contamina',function(){
+  x<-fixture('2023-12-29',c(20,30,40,0,20,30,40),'x')
+  r<-gt_calcular_estadual(list(x$d,b$d),rbind(x$v,b$v))
+  stopifnot(r$componentes==1L,r$janelas_processadas$razoes_descartadas[2]==1L,all(is.finite(r$serie_historica$indice_reconstruido)))
+})
+teste('menos_seis_observacoes_descartadas',function(){
+  z<-b$d;z$indice[1:2]<-NA;z$status_indice[1:2]<-'ausente'
+  r<-gt_calcular_estadual(list(a$d,z),rbind(a$v,b$v))
+  stopifnot(r$leituras_utilizadas==1L,nrow(r$leituras_descartadas)==1L)
+})
+teste('indices_status_datas_invalidos_bloqueados',function(){
+  variantes<-list(a$d,a$d,a$d,a$d)
+  variantes[[1]]$indice[1]<-Inf;variantes[[2]]$indice[1]<--1
+  variantes[[3]]$status_indice[2]<-'zero_observado';variantes[[4]]$data[2]<-variantes[[4]]$data[1]
+  for(d in variantes)stopifnot(inherits(try(gt_calcular_estadual(list(d),a$v),silent=TRUE),'try-error'))
+})
+teste('portao_conta_apenas_componentes_com_sinal',function(){
+  q<-reais$qualidade_historico
+  positivos<-function(d)sum(is.finite(d$maximo_antes_normalizacao)&d$maximo_antes_normalizacao>0)
+  # As 69 janelas auditadas seriam bloqueadas: dois componentes com sinal.
+  stopifnot(reais$componentes==2L,positivos(q)==2L)
+  # Componente inteiramente zerado nao cria artefato e nao conta no portao.
+  z<-a$d;z$indice<-0;z$status_indice<-'zero_observado'
+  y<-fixture('2024-03-01',c(10,20,30,40,50,60,100),'y')
+  r<-gt_calcular_estadual(list(z,y$d),rbind(a$v,y$v))
+  stopifnot(r$componentes==2L,positivos(r$qualidade_historico)==1L)
+})
+write.csv(reais$serie_historica,'/evidence/serie_69_janelas.csv',row.names=FALSE)
+write.csv(reais$janelas_processadas,'/evidence/calibracao_69_janelas.csv',row.names=FALSE)
+jsonlite::write_json(list(status='APROVADO',testes=provas,componentes=reais$componentes,linhas=nrow(reais$serie_historica)),'/evidence/resultado_unitarios.json',auto_unbox=TRUE,pretty=TRUE)

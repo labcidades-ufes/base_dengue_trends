@@ -1,0 +1,79 @@
+municipio_padronizado,populacao,pib,proxy,observacao
+Afonso Cláudio,30326,498896,15129520096,
+Alegre,29869,504636,15072972684,
+Alfredo Chaves,14670,370237,5431376790,
+Alto Rio Novo,7911,97264,769455504,
+Anchieta,30285,1032718,31275864630,
+Apiacá,7542,104180,785725560,
+Aracruz,104942,4480770,470220965340,proxy recalculado: a origem gravava notacao cientifica de 6 digitos
+Atílio Vivácqua,12270,316548,3884043960,
+Baixo Guandu,31263,861495,26932918185,
+Barra de São Francisco,45301,1006164,45580235364,
+Boa Esperança,15146,230086,3484882556,
+Bom Jesus do Norte,,,,"sem peso: ausente do Q.csv de origem, que traz Bom Jesus do Itabapoana (RJ) no lugar"
+Brejetuba,12450,261247,3252525150,
+Cachoeiro de Itapemirim,212172,5314337,1127553509964,proxy recalculado: a origem gravava notacao cientifica de 6 digitos
+Cariacica,386495,10225382,3952059016090,proxy recalculado: a origem gravava notacao cientifica de 6 digitos
+Castelo,37956,1097925,41672841300,
+Colatina,124283,3819219,474663994977,proxy recalculado: a origem gravava notacao cientifica de 6 digitos
+Conceição da Barra,31479,511631,16105632249,
+Conceição do Castelo,12887,241206,3108421722,
+Divino de São Lourenço,4236,68906,291885816,
+Domingos Martins,34120,842386,28742210320,
+Dores do Rio Preto,6793,165841,1126557913,
+Ecoporanga,22748,361690,8227724120,
+Fundão,22379,402656,9011038624,
+Governador Lindenberg,13047,250529,3268651863,
+Guarapari,128504,2315194,297511689776,proxy recalculado: a origem gravava notacao cientifica de 6 digitos
+Guaçuí,31372,560717,17590813724,
+Ibatiba,26762,376593,10078381866,
+Ibiraçu,12701,271346,3446365546,
+Ibitirama,8830,156319,1380296770,
+Iconha,14083,305544,4302976152,
+Irupi,13672,256667,3509151224,
+Itaguaçu,13982,276313,3863408366,
+Itapemirim,34957,3244133,113405157281,proxy recalculado: a origem gravava notacao cientifica de 6 digitos
+Itarana,10433,216568,2259453944,
+Iúna,29417,531478,15634488326,
+Jaguaré,31589,651010,20564754890,
+Jerônimo Monteiro,12336,149303,1841801808,
+João Neiva,16774,383415,6431403210,
+Laranja da Terra,10919,156096,1704412224,
+Linhares,179755,6672826,1199473837630,proxy recalculado: a origem gravava notacao cientifica de 6 digitos
+Mantenópolis,15653,169360,2650992080,
+Marataízes,39259,3622212,142204420908,proxy recalculado: a origem gravava notacao cientifica de 6 digitos
+Marechal Floriano,17141,493761,8463557301,
+Marilândia,13091,225558,2952779778,
+Mimoso do Sul,26079,489973,12778005867,
+Montanha,18954,367560,6966732240,
+Mucurici,5468,87581,478892908,
+Muniz Freire,17176,343559,5900969384,
+Muqui,15602,202485,3159170970,
+Nova Venécia,50751,1208271,61320961521,
+Pancas,23426,279585,6549558210,
+Pedro Canário,26575,348669,9265878675,
+Pinheiros,27601,682309,18832410709,
+Piúma,22388,585408,13106114304,
+Ponto Belo,8016,93979,753335664,
+Presidente Kennedy,11741,3514594,41264848154,
+Rio Bananal,19398,426834,8279725932,
+Rio Novo do Sul,11630,205780,2393221400,
+Santa Leopoldina,12171,281608,3427450968,
+Santa Maria de Jetibá,41588,1520558,63236966104,
+Santa Teresa,23853,492689,11752110717,
+Serra,536765,37279405,20010279824825,proxy recalculado: a origem gravava notacao cientifica de 6 digitos
+Sooretama,31278,543169,16989239982,
+São Domingos do Norte,8735,257245,2247035075,
+São Gabriel da Palha,39085,677047,26462381995,
+São José do Calçado,10536,173038,1823128368,
+São Mateus,134629,2573913,346523333277,proxy recalculado: a origem gravava notacao cientifica de 6 digitos
+São Roque do Canaã,12602,207932,2620359064,
+Vargem Alta,21778,366570,7983161460,
+Venda Nova do Imigrante,26204,645060,16903152240,
+Viana,80735,3619150,292192075250,proxy recalculado: a origem gravava notacao cientifica de 6 digitos
+Vila Pavão,9280,150319,1394960320,
+Vila Valério,14065,316623,4453302495,
+Vila Velha,508655,12590915,6404431869325,proxy recalculado: a origem gravava notacao cientifica de 6 digitos
+Vitória,369534,31423572,11612078255448,proxy recalculado: a origem gravava notacao cientifica de 6 digitos
+Água Doce do Norte,10801,165981,1792760781,
+Águia Branca,9621,192510,1852138710,

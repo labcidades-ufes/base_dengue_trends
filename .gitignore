@@ -1,0 +1,14 @@
+.segredos/
+.env
+*.env
+!.env.example
+!*.env.example
+__pycache__/
+*.py[cod]
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+.venv/
+*.log
+*.zip

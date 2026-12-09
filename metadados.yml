@@ -1,0 +1,331 @@
+# Ficha conforme wiki/Ficha-da-Base.md do datalake fornecido.
+# Curador com contato e data de designação ainda a registrar; não equivale a admissão em produção.
+identificador: base_dengue_trends
+descricao: 'Interesse de pesquisa por "Dengue" no Google Trends no Espírito Santo: índices relativos estaduais
+  e por município, obtidos por um navegador embutido na imagem de coleta. Preserva os CSVs de origem na
+  Bronze, padroniza em Parquet na Silver e publica uma Gold estadual (série versionada) e uma Gold municipal,
+  calculadas só a partir das buscas. Os casos (InfoDengue e SINAN) pertencem à base_dengue_casos; a comparação
+  entre buscas e casos será feita no painel_dengue.'
+curador:
+  nome: Maycon Ricardo Carneiro Brendler
+  contato: null
+  designado_em: null
+  status: nome preenchido como responsável de fato pela migração e pela operação da base; contato institucional
+    e data da designação formal pendentes de registro pelo gestor do datalake. Se a curadoria couber ao
+    autor da metodologia, trocar o nome aqui e no owner da DAG.
+estado: homologacao
+criticidade: exploratoria
+fonte:
+  origem: Google Trends (termo Dengue, BR-ES)
+  endereco: https://trends.google.com/trends/
+  forma_de_obtencao: 'Trends: raspagem da interface web por Firefox/geckodriver embutidos na imagem de
+    coleta, download de CSVs.'
+  condicoes_de_uso: 'Trends: pendente conferência institucional dos termos aplicáveis à automação e redistribuição
+    (https://support.google.com/trends/answer/4365533); acesso público não foi tratado como licença de
+    redistribuição.'
+periodicidade:
+  fonte: Atualização contínua; amostragem e normalização da fonte podem mudar
+  coleta: 23 5 * * *
+  status: schedule="23 5 * * *" (05:23 America/Sao_Paulo) desde 17/11/2026; dag_run.conf opcional, usado
+    para recuperar histórico
+  justificativa_horario: Hora fora do horário comercial e fora da hora cheia, para não disputar o agendador
+    com as outras DAGs. A janela termina em D−4, então não há urgência de frescor.
+  recomendacao_historico: Disparo manual com data_inicio e data_fim; até quatro janelas de sete dias com
+    passo de três; até 16 dias distintos
+  recomendacao_manutencao: Execução agendada diária, quatro janelas terminando em D−4 com passo de um
+    dia; as já completas são reutilizadas sem consultar a fonte
+  justificativa: O passo de um dia mantém seis dias sobrepostos, como o projeto original, e reduz a chance
+    de componentes de escala separados. Recomendação operacional, sem prova de ótimo estatístico.
+cobertura:
+  territorial: Espírito Santo (BR-ES); localidades retornadas pela fonte, referência local com 78 municípios
+  temporal: Desde 2011-01-01 (melhoria de atribuição geográfica do Google aplicada a partir dessa data);
+    a série municipal só existe nas semanas em que o Google lista municípios (ver docs/cobertura_dados.md)
+classificacao:
+- tabela: bronze/base_dengue_trends/google_trends/BR-ES/janela=<inicio>_<fim>/execucao=<id>/multiTimeline.csv
+  nivel: interno
+  justificativa: Sem identificadores de pessoas; homologação e condições de redistribuição pendentes.
+    Sem publicação externa autorizada nesta ficha.
+- tabela: bronze/base_dengue_trends/google_trends/BR-ES/janela=<inicio>_<fim>/execucao=<id>/geoMap.csv
+  nivel: interno
+  justificativa: Sem identificadores de pessoas; homologação e condições de redistribuição pendentes.
+    Sem publicação externa autorizada nesta ficha.
+- tabela: bronze/base_dengue_trends/google_trends/BR-ES/janela=<inicio>_<fim>/execucao=<id>/metadados.json
+  nivel: interno
+  justificativa: Sem identificadores de pessoas; homologação e condições de redistribuição pendentes.
+    Sem publicação externa autorizada nesta ficha.
+- tabela: silver/base_dengue_trends/google_trends/BR-ES/janela=<inicio>_<fim>/execucao=<id>/serie_temporal.parquet
+  nivel: interno
+  justificativa: Sem identificadores de pessoas; homologação e condições de redistribuição pendentes.
+    Sem publicação externa autorizada nesta ficha.
+- tabela: silver/base_dengue_trends/google_trends/BR-ES/janela=<inicio>_<fim>/execucao=<id>/interesse_geografico.parquet
+  nivel: interno
+  justificativa: Sem identificadores de pessoas; homologação e condições de redistribuição pendentes.
+    Sem publicação externa autorizada nesta ficha.
+- tabela: silver/base_dengue_trends/google_trends/BR-ES/janela=<inicio>_<fim>/execucao=<id>/qualidade_dados.parquet
+  nivel: interno
+  justificativa: Sem identificadores de pessoas; homologação e condições de redistribuição pendentes.
+    Sem publicação externa autorizada nesta ficha.
+- tabela: gold/base_dengue_trends/google_trends/BR-ES/execucao=<id>/serie_historica.parquet
+  nivel: interno
+  justificativa: Sem identificadores de pessoas; homologação e condições de redistribuição pendentes.
+    Sem publicação externa autorizada nesta ficha.
+- tabela: gold/base_dengue_trends/google_trends/BR-ES/execucao=<id>/janelas_processadas.parquet
+  nivel: interno
+  justificativa: Sem identificadores de pessoas; homologação e condições de redistribuição pendentes.
+    Sem publicação externa autorizada nesta ficha.
+- tabela: gold/base_dengue_trends/google_trends/BR-ES/execucao=<id>/qualidade_historico.parquet
+  nivel: interno
+  justificativa: Sem identificadores de pessoas; homologação e condições de redistribuição pendentes.
+    Sem publicação externa autorizada nesta ficha.
+- tabela: gold/base_dengue_trends/google_trends/BR-ES/execucao=<id>/_SUCCESS.json
+  nivel: interno
+  justificativa: Sem identificadores de pessoas; homologação e condições de redistribuição pendentes.
+    Sem publicação externa autorizada nesta ficha.
+- tabela: gold/base_dengue_trends/google_trends/BR-ES/execucao=<id>/serie_municipal.parquet
+  nivel: interno
+  justificativa: Sem identificadores de pessoas; homologação e condições de redistribuição pendentes.
+    Sem publicação externa autorizada nesta ficha.
+- tabela: gold/base_dengue_trends/google_trends/BR-ES/execucao=<id>/qualidade_municipal.parquet
+  nivel: interno
+  justificativa: Sem identificadores de pessoas; homologação e condições de redistribuição pendentes.
+    Sem publicação externa autorizada nesta ficha.
+tabelas:
+- caminho: bronze/base_dengue_trends/google_trends/BR-ES/janela=<inicio>_<fim>/execucao=<id>/multiTimeline.csv
+  camada: bronze
+  granularidade: Data na consulta original
+  chave:
+  - data
+  volume_aproximado: sete datas por janela
+- caminho: bronze/base_dengue_trends/google_trends/BR-ES/janela=<inicio>_<fim>/execucao=<id>/geoMap.csv
+  camada: bronze
+  granularidade: Localidade retornada na consulta original
+  chave:
+  - localidade
+  volume_aproximado: variável; nem toda localidade é município
+- caminho: bronze/base_dengue_trends/google_trends/BR-ES/janela=<inicio>_<fim>/execucao=<id>/metadados.json
+  camada: bronze
+  granularidade: Uma coleta com identidade e arquivos
+  chave:
+  - id_execucao
+  volume_aproximado: um objeto por janela e execução
+- caminho: silver/base_dengue_trends/google_trends/BR-ES/janela=<inicio>_<fim>/execucao=<id>/serie_temporal.parquet
+  camada: silver
+  granularidade: Data, termo e geo por consulta
+  chave:
+  - data
+  - termo
+  - geo
+  - id_execucao
+  volume_aproximado: sete registros por janela
+- caminho: silver/base_dengue_trends/google_trends/BR-ES/janela=<inicio>_<fim>/execucao=<id>/interesse_geografico.parquet
+  camada: silver
+  granularidade: Localidade retornada por consulta
+  chave:
+  - municipio_original
+  - id_execucao
+  volume_aproximado: variável; duplicatas normalizadas da fonte são rejeitadas
+- caminho: silver/base_dengue_trends/google_trends/BR-ES/janela=<inicio>_<fim>/execucao=<id>/qualidade_dados.parquet
+  camada: silver
+  granularidade: Uma janela e execução
+  chave:
+  - id_execucao
+  - janela_inicio
+  - janela_fim
+  volume_aproximado: um registro
+- caminho: gold/base_dengue_trends/google_trends/BR-ES/execucao=<id>/serie_historica.parquet
+  camada: gold
+  granularidade: Data e componente no snapshot
+  chave:
+  - data
+  - componente_escala
+  volume_aproximado: 5.834 linhas na execução de 24/11/2026 (2010-11-25 a 2026-11-14, um componente de
+    escala)
+- caminho: gold/base_dengue_trends/google_trends/BR-ES/execucao=<id>/janelas_processadas.parquet
+  camada: gold
+  granularidade: Grupo de leituras no snapshot
+  chave:
+  - grupo_leituras
+  volume_aproximado: 48 janelas na execução de 24/11/2026
+- caminho: gold/base_dengue_trends/google_trends/BR-ES/execucao=<id>/qualidade_historico.parquet
+  camada: gold
+  granularidade: Componente de escala no snapshot
+  chave:
+  - componente_escala
+  volume_aproximado: um componente na execução de 24/11/2026
+- caminho: gold/base_dengue_trends/google_trends/BR-ES/execucao=<id>/serie_municipal.parquet
+  camada: gold
+  granularidade: Município e dia final da janela de sete dias
+  chave:
+  - municipio_padronizado
+  - data
+  volume_aproximado: 47.940 linhas na execução de 24/11/2026
+- caminho: gold/base_dengue_trends/google_trends/BR-ES/execucao=<id>/qualidade_municipal.parquet
+  camada: gold
+  granularidade: Município no snapshot
+  chave:
+  - municipio_padronizado
+  volume_aproximado: 51 registros na execução de 24/11/2026
+- caminho: gold/base_dengue_trends/google_trends/BR-ES/execucao=<id>/_SUCCESS.json
+  camada: gold
+  granularidade: Manifesto de conclusão de um snapshot
+  chave:
+  - run_id
+  volume_aproximado: um marcador por snapshot concluído
+dicionario: docs/dicionario.md
+qualidade:
+- dimensao: completude
+  regra: Cada janela contém sete datas únicas correspondentes ao período
+  justificativa: Contrato temporal da consulta de sete dias
+- dimensao: conformidade
+  regra: Validar termo, geo, ID original, datas, índices e status; preservar ausência e censura
+  justificativa: Evitar mistura de consultas e fabricação de valores
+- dimensao: unicidade
+  regra: Sem duplicata temporal dentro da janela; publicar somente arquivos ausentes e bloquear conteúdo
+    existente divergente
+  justificativa: Preservar identidade e resultados válidos na retomada
+- dimensao: consistencia
+  regra: Gold descarta leituras com menos de seis observações; usa razões finitas e fatores positivos
+    finitos; sem corte de três pares positivos ou dispersão
+  justificativa: Média das razões com proteções contra dados inválidos
+- dimensao: comparabilidade
+  regra: Gold interrompe a publicação com mais de um componente de escala com máximo positivo
+  justificativa: Componentes não compartilham escala; sem o portão, baixa temporada e pico aparecem na
+    mesma altura
+- dimensao: rastreabilidade
+  regra: Conferir bytes publicados, registrar todos os IDs de origem e concluir Gold com _SUCCESS.json
+  justificativa: Auditar proveniência e diferenciar snapshot completo de parcial
+dependencias:
+  consome:
+  - base_municipios_brasil
+  consumida_por:
+  - painel_dengue (futuro)
+  infraestrutura:
+  - Airflow com provider Docker e socket do daemon
+  - Imagem base utils-r_duckdb versionada
+  - MinIO existente e as variáveis MINIO_* já padronizadas pelo datalake
+  - Rede com acesso a packages.mozilla.org e github.com no momento do build
+  - Nenhum serviço, volume ou variável própria no stack; o navegador vive na imagem de coleta
+retencao:
+  bronze: Preservar todas as versões; sem exclusão automática
+  silver: Preservar todas as versões; recuperação somente de arquivos ausentes e equivalentes
+  gold: Preservar todos os snapshots; novos resultados exigem ID novo
+  preservar:
+  - Todos os objetos históricos existentes; nenhuma migração ou eliminação nesta entrega
+consumidores:
+  interno: true
+  parceiros: []
+  publicado: false
+limitacoes_conhecidas:
+- Índices são amostrais e relativos; zero da fonte pode refletir volume insuficiente, não ausência comprovada
+  de buscas.
+- O protocolo atual de coleta não reproduz as dez leituras e o passo diário original. Não há superioridade
+  estatística demonstrada.
+- Componentes Gold independentes são normalizados separadamente e não comparáveis; novos dados podem alterar
+  o máximo de novos snapshots. Desde 17/11/2026 a publicação é bloqueada quando há mais de um componente
+  com máximo positivo.
+- Objetos Bronze coletados antes de 17/11/2026 não têm o filtro de baixo volume aplicado e trazem menos
+  localidades; o campo baixo_volume_aplicado distingue os dois conjuntos e o recorte municipal não deve
+  misturá-los sem conferência.
+- Histórico incompleto e referência municipal sem códigos IBGE; o casamento entre o geoMap, a referência
+  e os pesos é por nome normalizado, sem código oficial.
+- 'Os pesos municipais (processamento/pesos_municipais.csv) vêm do IBGE: PIB dos Municípios 2023 (divulgado
+  em 19/12/2025) e população do Censo 2022, com proxy = População × PIB para os 78 municípios, Bom Jesus
+  do Norte incluído. Em 24/11/2026 substituíram os pesos do projeto original (Q.csv), que usavam a estimativa
+  de população de 2021, tinham ano de PIB indefinido, não traziam Bom Jesus do Norte (o arquivo trazia
+  Bom Jesus do Itabapoana, RJ) e gravavam o proxy dos 13 maiores municípios em notação científica. A troca
+  desloca cerca de 12 pontos percentuais de peso entre municípios (Vitória de 24,6% para 17,4%, Serra
+  de 42,4% para 37,4%, Cariacica de 8,4% para 13,3% e Vila Velha de 13,6% para 17,6%), sem mudar o total
+  estadual; Gold municipais anteriores a essa data usam os pesos antigos.'
+- 'A Gold municipal depende da Gold estadual para o nível: ela cobre exatamente o período que a estadual
+  publicar e exige componente de escala único.'
+- Contato institucional do curador, destinatário de alerta, data da designação formal, termos/licença
+  e admissão institucional pendentes. O owner da DAG e o nome na ficha foram preenchidos em 17/11/2026
+  com o responsável de fato pela base, à espera de designação formal.
+- Silver e Gold publicam também cópia plana no padrão G-6.3 (<camada>/base_dengue_trends/<conteudo>_<AAAAMMDD>.parquet,
+  Silver consolidada em zstd; cópias da Gold reaproveitam os arquivos da execução, com a compressão padrão
+  do DuckDB; versão vigente em ultima_versao.json). As pastas janela=/ano=/execucao= permanecem como área
+  de trabalho e auditoria.
+- Ciclos epidêmicos (A/B/C/D) e adiantamento entre buscas e casos são descritivos; em 2015-2016 o interesse
+  por dengue mistura Zika e chikungunya, e nos anos 2010-2014 o índice de buscas tem poucos pares de calibração.
+  Não indicam causalidade.
+- CSV/JSON Bronze e particionamento janela/execução divergem do padrão literal G-6.3; preservados para
+  imutabilidade e retomada, sem declarar exceção aprovada.
+- Credenciais vêm das variáveis MINIO_* do ambiente do Airflow; desde 17/11/2026 a base não lê arquivo
+  de segredo montado. Gestão por cofre e titular nominal devem ser definidas no ambiente de implantação.
+- Bloqueio por inventário não é transação S3; não executar gravadores externos concorrentes no mesmo ID.
+- A execução agendada cobre no máximo os dias planejados por limite_janelas; uma interrupção mais longa
+  exige disparo manual com o período.
+- 'A série estadual não é comparável atravessando a baixa temporada. Numa janela de sete dias de baixo
+  interesse o Google normaliza o único dia com busca em 100 e arredonda os demais para zero; janelas vizinhas
+  passam a compartilhar seis dias nulos nos dois lados, sem razão finita para calibrar. Em 17/11/2026,
+  com 939 leituras de 01/2024 a 11/2026, o encadeamento produziu 26 componentes sem escala comum, 19 deles
+  por sem_razoes_finitas e não por falta de sobreposição. Os componentes longos coincidem com os períodos
+  epidêmicos. Coletar com passo menor não corrige: a sobreposição já é máxima para janelas de sete dias.
+  O protocolo anterior cobria apenas 01/2024 a 07/2024, inteiramente em alta temporada, e por isso não
+  expunha o limite.'
+- O Google entrega granularidade diária para consultas de até nove meses. Uma coleta em janelas longas
+  com meses de sobreposição evitaria a fragmentação acima para a série estadual, mas mudaria o protocolo
+  definido pelo autor da metodologia e não foi adotada sem decisão dele. O recorte municipal continuaria
+  exigindo janelas curtas, porque o geoMap de uma consulta longa devolve um valor por município para todo
+  o período.
+- A base começa em 2011-01-01, data da melhoria de atribuição geográfica do Google Trends (aplicada retroativamente);
+  dados anteriores foram apagados em 01/12/2026.
+- O Google anotou mudanças no sistema de coleta em 2016-01-01 e 2022-01-01 sem documentação técnica; a
+  série não é corrigida e a coluna regime_google marca o regime de cada linha.
+- A referência municipal usa a cópia local controle/municipios_ibge.csv (78 municípios com código IBGE);
+  após a entrega passa a consumir a Silver da base_municipios_brasil.
+- Desde 08/12/2026 a coleta municipal semanal cobre só as semanas em que o Google lista ao menos um município
+  (varredura de presença em docs/cobertura_dados.md); nas demais, o município fica "não listado pelo Google",
+  não zero.
+historico:
+- data: '2026-11-10'
+  tipo: homologacao_funcional
+  descricao: Coleta incremental, reuso Bronze/Silver e snapshots Gold; conjunto auditado com 69 janelas.
+- data: '2026-11-17'
+  tipo: mudanca_de_contrato
+  descricao: Schema Gold 2 restaura cálculo estadual original, preservando proteção de fatores e componentes;
+    snapshots antigos intocados.
+- data: '2026-11-17'
+  tipo: finalizacao_estrutura
+  descricao: README, instalação, ficha no modelo do datalake e defaults portáveis. Curador ainda a definir;
+    etapa de testes encerrada por solicitação.
+- data: '2026-11-17'
+  tipo: correcao_de_revisao
+  descricao: 'Revisão externa: filtro de baixo volume restaurado na coleta com registro em metadados.json;
+    portão de comparabilidade na Gold; passo_dias configurável; falha de janela não interrompe o lote;
+    bloqueio de downloads com expiração. Método estadual e esquemas Parquet inalterados.'
+- data: '2026-11-17'
+  tipo: padronizacao_estrutural
+  descricao: Agendamento diário ativado conforme orientação do mantenedor do datalake; dag_run.conf passou
+    a ser opcional e a rotina planeja as janelas pendentes; pasta exportacao vazia removida.
+- data: '2026-11-17'
+  tipo: adequacao_ao_padrao
+  descricao: 'Por decisão do mantenedor do datalake, a base passou a não exigir nada do repositório pai:
+    o navegador saiu do docker-compose.override.yml e foi para dentro da imagem de coleta, os bind mounts
+    e as variáveis GOOGLE_TRENDS_* de caminho foram removidos, as credenciais passaram a vir das variáveis
+    MINIO_* já padronizadas e a pasta configuracao/ foi eliminada. Migração validada de ponta a ponta
+    em 2026-11-17: coleta headless anônima dentro da imagem, Silver gerada e validada, e Gold barrada
+    pelo portão de componentes conforme projetado.'
+- data: '2026-11-17'
+  tipo: homologacao_funcional
+  descricao: 'Homologação encerrada: Gold original de 2024 reproduzida com 67 janelas e 203 datas, erro
+    máximo 0; entrada completa de 69 janelas, 211 datas e 2 componentes. Testes aprovados: lote incremental
+    e reuso Bronze/Silver, recuperação e retomada Silver, bloqueio de divergências, dez regressões matemáticas
+    da Gold, publicação Gold em MinIO isolado com bloqueio de sobrescrita, três DockerOperator e construção
+    das imagens.'
+- data: '2026-11-24'
+  tipo: mudanca_de_pesos
+  descricao: Pesos municipais refeitos com PIB dos Municípios 2023 e população do Censo 2022 (IBGE), 78
+    municípios com peso; arquivo anterior preservado fora da base.
+- data: '2026-12-01'
+  tipo: decisao_de_projeto
+  descricao: Início da base em 2011-01-01 (melhoria de atribuição geográfica do Google Trends, aplicada
+    retroativamente). Apagados do Bronze e da Silver a janela 2010-11-25_2011-07-22 e o SINAN de 2000
+    a 2010 (50 objetos); coleta e Gold passam a recusar datas anteriores. Mudanças de coleta do Google
+    em 2016 e 2022 marcadas na coluna regime_google, sem correção da série.
+- data: '2026-12-08'
+  tipo: separacao_de_bases
+  descricao: Separação de base_dengue em base_dengue_trends (esta) e base_dengue_casos. Prefixos MinIO,
+    DAG, imagens e scripts renomeados. O processamento fica restrito aos indicadores de busca; a associação
+    buscas x casos sai desta base e vai para o painel_dengue (etapa posterior). Dados existentes copiados
+    para os novos prefixos, sem apagar os antigos.
